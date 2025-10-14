@@ -1,3 +1,13 @@
+/*
+
+FILE
+CountriesGraph.java
+
+PURPOSE
+Definition of CountriesGraph data structure, a reusable utility for building and exploring a graph of countries and their borders
+
+*/
+
 import java.io.*;
 import java.util.*;
 
@@ -317,4 +327,5 @@ public class CountriesGraph
 	{
 		return bfs(country1, country2).size()-1;
 	}
+
 }
