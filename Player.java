@@ -10,7 +10,9 @@ public class Player
     private List<String> conqueredCountries;
     private final String startCountry;
     private int maxDistance;
-    private int farPowerUp = 2;
+    private int numFarPowerUps = 2;
+    private String recentCountry;       //last clicked country
+    private boolean hasReceivedDistanceHint;
 
     public Player(String name, String color, String country)
     {
@@ -19,25 +21,50 @@ public class Player
         this.conqueredCountries = new ArrayList<>();
         startCountry  = country;
         maxDistance = 2;
+        hasReceivedDistanceHint = false;
+    }
+
+    public void useDistanceHint()
+    {
+        hasReceivedDistanceHint = true;
+    }
+
+    public boolean hasDistanceHintAvailable()
+    {
+        return hasReceivedDistanceHint;
+    }
+
+    public void setRecentCountry(String country)
+    {
+        recentCountry = country;
+    }
+
+    public String getRecentCountry()
+    {
+        return recentCountry;
     }
 
     public boolean checkCountry(String country)
     {
-        for(String s : conqueredCountries)
-            if(CountriesGraph.bfs(s, country).size() <= maxDistance)
+        for(String conqueredCountry : conqueredCountries)
+        {
+            if(CountriesGraph.bfs(conqueredCountry, country).size() <= maxDistance)
+            {
                 return true;
+            }
+        }
 
         return false;
     }
 
     public void useFarPowerUp()
     {
-        farPowerUp--;
+        numFarPowerUps--;
     }
 
-    public int getFarPowerUp()
+    public int getNumFarPowerUps()
     {
-        return farPowerUp;
+        return numFarPowerUps;
     }
 
     public void incrementMaxDistance()
@@ -78,5 +105,11 @@ public class Player
     public List<String> getConqueredCountries()
     {
         return conqueredCountries;
+    }
+
+    @Override
+    public String toString()
+    {
+        return name;
     }
 }

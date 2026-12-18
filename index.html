@@ -46,6 +46,20 @@
 	.disappear{
 		display: none;
 	}
+	
+	.country-label {
+		background: transparent;
+		border: none;
+		box-shadow: none;
+		color: #222;
+		font-size: 11px;
+		font-weight: bold;
+		text-shadow: 1px 1px 2px white;
+	}
+
+	.country-label::before {
+		display: none;
+	}
 </style>
 
 <script>
@@ -69,14 +83,24 @@ L.CountrySelect = L.Control.extend({
 	getCountryCoordinates: function(countryId) {
 		const country = this.options.countries[countryId];
 		if (country)
+		{
 			return country.geometry.coordinates;
-		else return null
+		}
+		else
+		{
+			return null
+		}
 	},
 	getCountry: function(countryId) {
 		const country = this.options.countries[countryId];
 		if (country) 
+		{
 			return country;
-		else return null
+		}
+		else
+		{
+			return null
+		}
 	},
     getCountries: function() {
 
@@ -89,7 +113,9 @@ L.CountrySelect = L.Control.extend({
 			// Only include specified countries
 			include.forEach(id => {
 				if (countries[id])
+				{
 					filteredCountries[id] = countries[id];
+				}
 			});
 		} 
 		else 
@@ -113,16 +139,17 @@ L.countrySelect = function(options){
     function init(){
 		// Create OpenStreetMap base layer
 		var baseLayer = L.tileLayer(
-			'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+			'https://basemaps.cartocdn.com/rastertiles/light_nolabels/{z}/{x}/{y}.png?key=cb1_5s0o_1_6bb680e3516c785aba78bd2e',
 			{
-				attribution: '&copy; OpenStreetMap contributors'
+				attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
 			}
 		);
 
 		var map = L.map("map", {
 			layers: [baseLayer],
 			center: [51.509, -0.08],
-			zoom: 4
+			zoom: 4,
+			preferCanvas: true
 		});
         // we are using this to add the countries to the map.
         // exclude is used to exclude the country with the name "French Southern and Antarctic Lands" from the map.
@@ -157,6 +184,7 @@ L.countrySelect = function(options){
 
 		        var country = L.geoJson(country1, {
 		            onEachFeature: function(feature, layer) {
+
 		                layer.on('click', function() {
 
 		                    previouslyClickedCountry = layer; // Store reference to the clicked country
@@ -208,7 +236,10 @@ L.countrySelect = function(options){
 											fillOpacity: 0.5
 										});
 										previousFormedCountries.push(countryLayers[country]);
-									} else console.log("Country not found in layers: " + country);
+									} else
+									{
+										console.log("Country not found in layers: " + country);
+									}
 								}
 							})
 
@@ -229,6 +260,59 @@ L.countrySelect = function(options){
 		        map.addLayer(country);
 		    }
 		}
+
+		var labelPositions = {
+			"United States of America": [39, -98],
+			"Canada": [57, -106],
+			"Russia": [60, 100],
+			"Australia": [-25, 134]
+		};
+
+		var countryLabels = {};
+
+		for (var code in countries)
+		{
+			var name = countries[code].properties.name;
+
+			var position = labelPositions[name];
+
+			if (!position)
+			{
+				var bounds = countryLayers[code].getBounds();
+				position = bounds.getCenter();
+			}
+
+			countryLabels[code] = L.marker(position, {
+				interactive: false,
+				icon: L.divIcon({
+					className: "country-label",
+					html: name,
+					iconSize: [100, 20],
+					iconAnchor: [50, 10]
+				})
+			});
+		}
+
+		function updateLabels()
+		{
+			for (var code in countryLabels)
+			{
+				if (map.getZoom() >= 3)
+				{
+					countryLabels[code].addTo(map);
+				}
+				else
+				{
+					map.removeLayer(countryLabels[code]);
+				}
+			}
+		}
+
+		map.on("zoomend", updateLabels);
+		updateLabels();
+
+		map.on("zoomend", updateLabels);
+		updateLabels();
 
        /* map.createPane('labels');
 
@@ -310,7 +394,10 @@ L.countrySelect = function(options){
 						});
 						previousFormedCountries.push(countryLayers[country]);
 					} 
-					else console.log("Country not found in layers: " + country);
+					else
+					{
+						console.log("Country not found in layers: " + country);
+					}
 				}
 			})
 			.catch(error => {

@@ -11,28 +11,26 @@ import javax.swing.JOptionPane;
 
 public class CaptureTheCountry extends Server 
 {
-    public String country1;
-    public String country2;
+    public String startingCountry1;
+    public String startingCountry2;
+    private final String goldenCountry;
+    private final ArrayList<String> usedCountries = new ArrayList<>();
+
     public CountriesGraph graph;
+
     private final Player player1;
     private final Player player2;
-    private final String goldenCountry;
+    private Player currentPlayer, opponentPlayer;
+
     private boolean isPlayer1Turn = true;
     private boolean gameOver = false;
 
-    private int isPlayer1Hint = 0;
-    private int isPlayer2Hint = 0;
-    private String recentCountry1 = "";        //last clicked country for player 1
-    private String recentCountry2 = "";        //last clicked country for player 2
-
     private final Map<String, String> powerupMap = new HashMap<>();        //holds country name and corresponding powerup
-    private final ArrayList<String> usedCountries = new ArrayList<>();
     private final Set<String> neighbors;
     private int hintCount;
     @SuppressWarnings("unused")
     private boolean oneColorPath = false;
     private String playerToSkip = "";
-
 
     public CaptureTheCountry() 
     {
@@ -40,48 +38,43 @@ public class CaptureTheCountry extends Server
         graph.loadData("CountryBorders.CSV");
 
         goldenCountry = graph.getRandomCountry();        //choose golden country randomly
-
-        String startC1, startC2;
-        List<String> pathC1, pathC2;
-
-        do 
-        {
-            startC1 = graph.getRandomCountry();
-            pathC1 = graph.bfsExclude(startC1, goldenCountry, null);
-        } 
-        while (startC1.equals(goldenCountry) || pathC1.size() < 2);
-
-        do 
-        {
-            startC2 = graph.getRandomCountry();
-            pathC2 = graph.bfsExclude(startC2, goldenCountry, startC1);
-        } 
-        while (startC2.equals(goldenCountry) || startC2.equals(startC1) || pathC2.size() < 2);
-
-        //TODO ^^: there's a usedCountries arraylist - add to it here and remove while loops.
-
-        country1 = startC1;
-        country2 = startC2;
-
-        player1 = new Player("player1", "yellow", startC1);
-        player2 = new Player("player2", "red", startC2);
-
-        System.out.println("Player1 starts at: " + player1.getStart() + " (" + player1.getColor() + ")");
-        System.out.println("Player2 starts at: " + player2.getStart() + " (" + player2.getColor() + ")");
+        usedCountries.add(goldenCountry);
         System.out.println("Golden Country: " + goldenCountry);
 
-        System.out.println("Path for Player 1: " + pathC1);
-        System.out.println("Path for Player 2: " + pathC2);
+        List<String> path;
+
+        //set up for player 1
+        do 
+        {
+            startingCountry1 = graph.getRandomCountry();
+            path = graph.bfsExclude(startingCountry1, goldenCountry, null);
+        } 
+        while (startingCountry1.equals(goldenCountry) || path.size() < 2);
+        
+        usedCountries.add(startingCountry1);
+        player1 = new Player("player1", "yellow", startingCountry1);
+        player1.getConqueredCountries().add(startingCountry1);
+        System.out.println("Path for Player 1: " + path);
+        path.clear();
+        
+        //setup for player2
+        do 
+        {
+            startingCountry2 = graph.getRandomCountry();
+            path = graph.bfsExclude(startingCountry2, goldenCountry, startingCountry1);
+        } 
+        while (startingCountry2.equals(goldenCountry) || startingCountry2.equals(startingCountry1) || path.size() < 2);
+        
+        usedCountries.add(startingCountry2);
+        player2 = new Player("player2", "red", startingCountry2);
+        player2.getConqueredCountries().add(startingCountry2);
+        System.out.println("Player2 starts at: " + player2.getStart() + " (" + player2.getColor() + ")");
+        System.out.println("Path for Player 2: " + path);
+        path.clear();
 
         addCountryColor(player1.getStart(), player1.getColor());
         addCountryColor(player2.getStart(), player2.getColor());
 
-        player1.getConqueredCountries().add(country1);
-        player2.getConqueredCountries().add(country2);
-
-        usedCountries.add(goldenCountry);
-        usedCountries.add(country1);
-        usedCountries.add(country2);
         String[] powerups = {"skipturn", "onecolorpath", "neighborhint", "removecountry", "countryhint"};
 
         for (int i = 0; i < 15; i++) 
@@ -89,7 +82,9 @@ public class CaptureTheCountry extends Server
             String country = graph.getRandomCountry();
 
             while (usedCountries.contains(country))
+            {
                 country = graph.getRandomCountry();
+            }
 
             usedCountries.add(country);
             String powerup = powerups[i % 5];
@@ -119,25 +114,27 @@ public class CaptureTheCountry extends Server
     public void getColorPath() 
     {
         for (String s : player1.getPath()) 
+        {
             addCountryColor(s, player1.getColor());
+        }
         for (String s : player2.getPath()) 
+        {
             addCountryColor(s, player2.getColor());
+        }
     }
 
     @Override
     public void getInputCountries(String c1, String c2) 
     {
-        this.country1 = c1;
-        this.country2 = c2;
+        this.startingCountry1 = c1;
+        this.startingCountry2 = c2;
         updateTurnDisplay();
         getColorPath();
     }
 
     private void updateTurnDisplay() 
     {
-        String playerTurn = isPlayer1Turn ? player1.getName() : player2.getName();
-        //if isPlayer1Turn, playerTurn is player1 else it is player2
-        addCountryColor("distance", playerTurn + "'s turn");
+        addCountryColor("distance", (isPlayer1Turn ? player1.getName() : player2.getName()) + "'s turn");
     }
 
     @Override
@@ -153,8 +150,6 @@ public class CaptureTheCountry extends Server
             addCountryColor("distance", "You cannot conquer a starting country!");
             return;
         }
-
-        Player currentPlayer, opponentPlayer;
 
         if(isPlayer1Turn)
         {
@@ -190,7 +185,7 @@ public class CaptureTheCountry extends Server
             }
 
 
-            if (bestPath == null || bestPath.isEmpty() || bestPath.size() < 2)         //TODO: check do i really need both isEmpty and size<2 (was it being weird or was i)
+            if (bestPath == null || bestPath.size() < 2)
             {
                 addCountryColor("distance", "No path to selected country! Try again " + currentPlayer.getName());
                 return;
@@ -200,8 +195,14 @@ public class CaptureTheCountry extends Server
             {
                 opponentPlayer.getConqueredCountries().remove(s);
                 currentPlayer.getConqueredCountries().add(s);
-                if (currentPlayer == player1) recentCountry1 = s;
-                else recentCountry2 = s;
+                if (currentPlayer == player1)
+                {
+                    player1.setRecentCountry(s);
+                }
+                else
+                {
+                    player2.setRecentCountry(s);
+                }
                 addCountryColor(s, currentPlayer.getColor());
             }
 
@@ -224,7 +225,7 @@ public class CaptureTheCountry extends Server
         boolean conquerable = currentPlayer.getConqueredCountries().stream()
                 .anyMatch(s -> graph.getDistance(s, country) <= currentPlayer.getMaxDistance());
 
-        if (!conquerable && currentPlayer.getFarPowerUp() > 0) 
+        if (!conquerable && currentPlayer.getNumFarPowerUps() > 0) 
         {
             currentPlayer.useFarPowerUp();
             addCountryColor("distance", "You used a far power up! You can now conquer this country.");
@@ -261,8 +262,13 @@ public class CaptureTheCountry extends Server
             currentPlayer.getConqueredCountries().add(s);
 
             if (currentPlayer == player1) 
-                recentCountry1 = s;
-            else recentCountry2 = s;
+            {
+                player1.setRecentCountry(s);
+            }
+            else
+            {
+                player2.setRecentCountry(s);
+            }
 
             addCountryColor(s, currentPlayer.getColor());
         }
@@ -276,16 +282,11 @@ public class CaptureTheCountry extends Server
 
         updateConqueredCountryColors(currentPlayer);
 
-        if (currentPlayer == player1 && isPlayer1Hint == 0 && currentPlayer.getConqueredCountries().size() >= 15) 
+        if (currentPlayer.hasDistanceHintAvailable() && currentPlayer.getConqueredCountries().size() >= 15) 
         {
-            isPlayer1Hint = 1;
-            generateHint1();
+            currentPlayer.useDistanceHint();
+            generateDistanceHint();
         } 
-        else if (currentPlayer == player2 && isPlayer2Hint == 0 && currentPlayer.getConqueredCountries().size() >= 15) 
-        {
-            isPlayer2Hint = 1;
-            generateHint2();
-        }
 
         isPlayer1Turn = !isPlayer1Turn;
         updateTurnDisplay();
@@ -338,13 +339,21 @@ public class CaptureTheCountry extends Server
                     it.remove();
                     showHintDialog("Hint: Neighboring country of golden is: " + c);
                 } 
-                else showHintDialog("No more neighboring hints available.");
+                else
+                {
+                    showHintDialog("No more neighboring hints available.");
+                }
             }
             case "countryhint" -> {
                 hintCount++;
                 if (hintCount % 2 == 1)
+                {
                     showHintDialog("Hint: Golden country starts with: " + goldenCountry.charAt(0));
-                else showHintDialog( "Hint: Golden country ends with: " + goldenCountry.charAt(goldenCountry.length() - 1));
+                }
+                else
+                {
+                    showHintDialog( "Hint: Golden country ends with: " + goldenCountry.charAt(goldenCountry.length() - 1));
+                }
                 getColorPath();
             }
             case "removecountry" -> {
@@ -359,14 +368,9 @@ public class CaptureTheCountry extends Server
         }
     }
 
-    public void generateHint1() 
+    public void generateDistanceHint() 
     {
-        showHintDialog("Hint for player 1: The golden country is " + graph.getDistance(goldenCountry, recentCountry1) + " countries away from " + recentCountry1);
-    }
-
-    public void generateHint2() 
-    {
-        showHintDialog("Hint for player 2: The golden country is " + graph.getDistance(goldenCountry, recentCountry2) + " countries away from " + recentCountry2);
+        showHintDialog("Hint for "+currentPlayer+" The golden country is " + graph.getDistance(goldenCountry, currentPlayer.getRecentCountry()) + " countries away from " + currentPlayer.getRecentCountry());
     }
 
     private void showHintDialog(String message) 

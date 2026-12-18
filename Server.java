@@ -57,7 +57,9 @@ public abstract class Server {
 
     public boolean removeCountryColor(String country){
       if (!countryColors.containsKey(country))
+      {
         return false;
+      }
       countryColors.remove(country);
       return true;
     }

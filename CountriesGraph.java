@@ -13,35 +13,37 @@ import java.util.*;
 
 public class CountriesGraph
 {
-	private static Map<String, Set<String>> g;
+	private static Map<String, Set<String>> graph;
 
 	public CountriesGraph()
 	{
-		g = new HashMap<>();
+		graph = new HashMap<>();
 	}
 
 	public String getRandomCountry()
 	{
-		int rando = (int)(Math.random()*g.size());
+		int randomNumber = (int)(Math.random()*graph.size());
 		int i = 0;
-		for (Map.Entry<String, Set<String>> entry : g.entrySet())
+		for (Map.Entry<String, Set<String>> entry : graph.entrySet())
 		{
-			if(i == rando)
+			if(i == randomNumber)
+			{
 				return entry.getKey();
+			}
 			i++;
 		}
 		return null;
 	}
 
-	public void add(String v1, String v2)
+	public void add(String node1, String node2)
 	{
-		if(v2.length() > 0)
+		if(node2.length() > 0)
 		{
-			g.putIfAbsent(v1, new HashSet<>());
-			g.putIfAbsent(v2, new HashSet<>());
+			graph.putIfAbsent(node1, new HashSet<>());
+			graph.putIfAbsent(node2, new HashSet<>());
 
-			g.get(v1).add(v2);
-			g.get(v2).add(v1);
+			graph.get(node1).add(node2);
+			graph.get(node2).add(node1);
 		}
 
 	}
@@ -54,14 +56,14 @@ public class CountriesGraph
 			BufferedReader br = new BufferedReader(new FileReader(file));
 			String line;
 			br.readLine();
-			int f, s, t;
+			int firstComma, secondComma, thirdComma;
 			while((line = br.readLine()) != null)
 			{
-				f = line.indexOf(',');
-				s = line.indexOf(',', f + 1);
-				t = line.indexOf(',', s + 1);
+				firstComma = line.indexOf(',');
+				secondComma = line.indexOf(',', firstComma + 1);
+				thirdComma = line.indexOf(',', secondComma + 1);
 
-				add(line.substring(3, s), line.substring(t+1));
+				add(line.substring(firstComma + 1, secondComma), line.substring(thirdComma+1));
 			}
 		}
 		catch (IOException io)
@@ -72,7 +74,7 @@ public class CountriesGraph
 
 	public static Set<String> getNeighbors(String node)
 	{
-		return g.get(node);
+		return graph.get(node);
 	}
 
 	public void dft(String node)
@@ -84,13 +86,20 @@ public class CountriesGraph
 
 	private void dftRecur(String node, HashSet<String> visited)
 	{
-		if(visited.contains(node)) return;
+		if(visited.contains(node))
+		{
+			return;
+		}
 
 		visited.add(node);
 
-		for (String n :g.get(node))
+		for (String n : graph.get(node))
+		{
 			if(!visited.contains(n))
+			{
 				dftRecur(n, visited);
+			}
+		}
 	}
 
 	public String dfs(String start, String end)
@@ -103,73 +112,98 @@ public class CountriesGraph
 		while(!stack.isEmpty())		
 		{
 			String node = stack.pop();
-			if(visited.contains(node)) continue;
+			if(visited.contains(node))
+			{
+				continue;
+			}
 
 			visited.add(node);
 			nodeOrder.add(node);
 
-			if(node.equals(end)) break;
+			if(node.equals(end))
+			{
+				break;
+			}
 			else
 			{
-				Set<String> n = getNeighbors(node);
-				for (String s : n)
-					stack.push(s);
+				Set<String> neighbors = getNeighbors(node);
+				for (String neighbor : neighbors)
+				{
+					stack.push(neighbor);
+				}
 			}
 		}
 
 		if(nodeOrder.size() > 1)
+		{
 			return process(nodeOrder);
+		}
 
 		return "No Connection";
 	}
 
 	public void print()
 	{
-		for (Map.Entry<String, Set<String>> entry : g.entrySet())
+		for (Map.Entry<String, Set<String>> entry : graph.entrySet())
+		{
 			System.out.println(entry.getKey()+" => "+entry.getValue());
+		}
 	}
 
 	private String process(ArrayList<String> arr)
 	{
 		for (int i = arr.size()-1; i>0; i--)
+		{
 			if(!getNeighbors(arr.get(i)).contains(arr.get(i-1)))
+			{
 				arr.remove(arr.get(i-1));
+			}
+		}
 
 		String ans = "";
 
 		for (String s : arr)
+		{
 			ans += s+", ";
+		}
 
 		return ans.substring(0, ans.length()-2);
 	}
 
 	public void bft(String start)
 	{
-		if(!g.containsKey(start))
+		if(!graph.containsKey(start))
 		{
 			System.out.println("start not found");
 			return;
 		}
 		HashSet<String> visited = new HashSet<>();
-		Queue<String> q = new LinkedList<>();
+		Queue<String> queue = new LinkedList<>();
 
-		q.add(start);
+		queue.add(start);
 
-		while(!q.isEmpty())
+		while(!queue.isEmpty())
 		{
 			System.out.println(visited);
-			String node = q.poll();
+			String node = queue.poll();
 
-			if(visited.contains(node)) continue;
+			if(visited.contains(node))
+			{
+				continue;
+			}
 
 			System.out.print(node+", ");
 			visited.add(node);
 
-			Set<String> n = getNeighbors(node);
+			Set<String> neighbors = getNeighbors(node);
 
-			for(String s : n)
-				if(!visited.contains(s))
-					q.add(s);
+			for(String neighbor : neighbors)
+			{
+				if(!visited.contains(neighbor))
+				{
+					queue.add(neighbor);
+				}
+			}
 		}
 		System.out.println("\nBFT Complete!: visited "+visited.size()+" nodes.");
 	}
@@ -185,11 +219,13 @@ public class CountriesGraph
 		}
 
 		for (String country : countries) 
-			if (!g.containsKey(country)) 
+		{
+			if (!graph.containsKey(country)) 
 			{
 				finalPath.add("country not found: " + country);
 				return finalPath;
 			}
+		}
 
 		for (int i = 0; i < countries.size() - 1; i++) 
 		{
@@ -198,10 +234,15 @@ public class CountriesGraph
 			List<String> segment = bfs(start, end);
 
 			if (segment.size() == 1 && segment.get(0).equals("no path available")) 
+			{
 				return segment; 
+			}
 
-			if (i > 0) segment.remove(0);
-				finalPath.addAll(segment);
+			if (i > 0) 
+			{
+				segment.remove(0);
+			}
+			finalPath.addAll(segment);
 		}
 
 		return finalPath;
@@ -210,31 +251,35 @@ public class CountriesGraph
 	public static List<String> bfs(String start, String end)
 	{
 		List<String> finalPath = new ArrayList<>();
-		if(!g.containsKey(start))
+		if(!graph.containsKey(start))
 		{
 			finalPath.add("start not found");
 			return finalPath;
 		}
 		HashSet<String> visited = new HashSet<>();
-		Queue<String> q = new LinkedList<>();
+		Queue<String> queue = new LinkedList<>();
 		Map<String, String> nodeBefore = new HashMap<>();
-		q.add(start);
-		while(!q.isEmpty())
+		queue.add(start);
+		while(!queue.isEmpty())
 		{
-			String node = q.poll();
+			String node = queue.poll();
 			if(node.equals(end))
+			{
 				return bfsPath(nodeBefore, start, end);
+			}
 
-			Set<String> n = getNeighbors(node);
+			Set<String> neighbors = getNeighbors(node);
 
 
-			for(String s : n)
-				if(!visited.contains(s))
+			for(String neighbor : neighbors)
+			{
+				if(!visited.contains(neighbor))
 				{
-					q.add(s);
-					visited.add(s);
-					nodeBefore.put(s, node);
+					queue.add(neighbor);
+					visited.add(neighbor);
+					nodeBefore.put(neighbor, node);
 				}
+			}
 		}
 
 		finalPath.add("no path available");
@@ -262,7 +307,9 @@ public class CountriesGraph
 		List<String> finalPath = new ArrayList<>();
 
 		for (String s : answer)
+		{
 			finalPath.add(s.trim());
+		}
 
 		return finalPath;
 	}
@@ -270,14 +317,14 @@ public class CountriesGraph
 	public List<String> bfsExclude(String start, String end, String exclude)
 	{
 		List<String> finalPath = new ArrayList<>();
-		if (!g.containsKey(start) || !g.containsKey(end)) 
+		if (!graph.containsKey(start) || !graph.containsKey(end)) 
 		{
 			finalPath.add("start or end country not found");
 			return finalPath;
 		}
 
 		HashSet<String> visited = new HashSet<>();
-		Queue<String> q = new LinkedList<>();
+		Queue<String> queue = new LinkedList<>();
 		Map<String, String> nodeBefore = new HashMap<>();
 
 		if (start.equals(exclude) || end.equals(exclude)) 
@@ -286,25 +333,29 @@ public class CountriesGraph
 			return finalPath;
 		}
 
-		q.add(start);
+		queue.add(start);
 		visited.add(start);
 
-		while (!q.isEmpty())
+		while (!queue.isEmpty())
 		{
-			String node = q.poll();
+			String node = queue.poll();
 
 			if (node.equals(end)) 
+			{
 				return bfsPath(nodeBefore, start, end); 
+			}
 
 			Set<String> neighbors = getNeighbors(node);
 
 			for (String neighbor : neighbors)
+			{
 				if (!visited.contains(neighbor) && !neighbor.equals(exclude)) 
 				{
-					q.add(neighbor);
+					queue.add(neighbor);
 					visited.add(neighbor);
 					nodeBefore.put(neighbor, node);
 				}
+			}
 		}
 
 		finalPath.add("no path available");
@@ -313,14 +364,18 @@ public class CountriesGraph
 
 	public void remove(String country)
 	{
-		if (!g.containsKey(country))
+		if (!graph.containsKey(country))
+		{
 			return;
+		}
 
-		Set<String> connections = g.get(country);
-		for (String c : connections)
-			g.get(c).remove(country);
+		Set<String> connections = graph.get(country);
+		for (String connection : connections)
+		{
+			graph.get(connection).remove(country);
+		}
 		
-		g.remove(country);
+		graph.remove(country);
 	}
 
 	public int getDistance (String country1, String country2)
