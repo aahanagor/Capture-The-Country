@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import java.awt.Desktop;
 import java.io.BufferedReader;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -18,8 +19,20 @@ public abstract class Server {
     private HttpServer server;
     private int port; // Port on which the server will listen
     private Map<String,String> countryColors;
+    private String apiKey;  
 
     public Server(int port) {
+        Properties properties = new Properties();
+
+        try (FileInputStream input = new FileInputStream(".env"))
+        {
+            properties.load(input);
+            apiKey = properties.getProperty("carto.api.key");
+        }
+        catch (IOException e)
+        {
+            throw new RuntimeException("Could not load API key", e);
+        }
         this.port = port;
         try {
             server = HttpServer.create(new InetSocketAddress(port), 0);
