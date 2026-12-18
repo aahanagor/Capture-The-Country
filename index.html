@@ -111,9 +111,19 @@ L.countrySelect = function(options){
 
 
     function init(){
-        // This creates a base layer with CartoDB tiles.
-        var baseLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png',{attribution: 'Tiles &copy; CartoDB'});
-        var map = L.map("map",{layers: [baseLayer], center: [51.509, -0.08], zoom: 4});
+		// Create OpenStreetMap base layer
+		var baseLayer = L.tileLayer(
+			'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+			{
+				attribution: '&copy; OpenStreetMap contributors'
+			}
+		);
+
+		var map = L.map("map", {
+			layers: [baseLayer],
+			center: [51.509, -0.08],
+			zoom: 4
+		});
         // we are using this to add the countries to the map.
         // exclude is used to exclude the country with the name "French Southern and Antarctic Lands" from the map.
         console.log("Leaflet (L) is defined:", typeof L !== "undefined");
@@ -220,7 +230,7 @@ L.countrySelect = function(options){
 		    }
 		}
 
-        map.createPane('labels');
+       /* map.createPane('labels');
 
         // This pane is above hopefully everything.
         map.getPane('labels').style.zIndex = 650;
@@ -230,7 +240,7 @@ L.countrySelect = function(options){
         var positronLabels = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}.png', {
                 attribution: 'OpenStreetMap, CartoDB',
                 pane: 'labels'
-        }).addTo(map);
+        }).addTo(map);*/
 
         // This is an example of how to get a specific country from the countryClicker object.
         // It stays here for now in case need of future refrence.
