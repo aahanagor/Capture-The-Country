@@ -19,6 +19,7 @@ public abstract class Server {
     private HttpServer server;
     private int port; // Port on which the server will listen
     private Map<String,String> countryColors;
+    @SuppressWarnings("unused")
     private String apiKey;  
 
     public Server(int port) {
