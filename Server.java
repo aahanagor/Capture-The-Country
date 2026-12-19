@@ -65,21 +65,24 @@ public abstract class Server {
     public abstract void handleClick(String country);
 
 
-    public void addCountryColor(String country, String color){
-      countryColors.put(country,color);
+    public void addCountryColor(String country, String color)
+    {
+        countryColors.put(country,color);
     }
 
-    public boolean removeCountryColor(String country){
-      if (!countryColors.containsKey(country))
-      {
-        return false;
-      }
-      countryColors.remove(country);
-      return true;
+    public boolean removeCountryColor(String country)
+    {
+        if (!countryColors.containsKey(country))
+        {
+            return false;
+        }
+        countryColors.remove(country);
+        return true;
     }
 
-    public boolean isColored(String country){
-      return countryColors.containsKey(country);
+    public boolean isColored(String country)
+    {
+        return countryColors.containsKey(country);
     }
 
     // Main route where the index.html is served
